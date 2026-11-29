@@ -1,0 +1,9 @@
+{
+  "_note": "Fictional delivery zones for training. Matches data/policies/shipping.*.md.",
+  "zones": [
+    {"zone": "Cairo and Giza", "cities": ["Cairo", "Giza"], "days": "1-2", "fee_egp": 35, "free_over_egp": 500},
+    {"zone": "Alexandria", "cities": ["Alexandria"], "days": "2-4", "fee_egp": 45, "free_over_egp": null},
+    {"zone": "Delta", "cities": ["Mansoura", "Tanta", "Zagazig", "Damanhour"], "days": "2-4", "fee_egp": 55, "free_over_egp": 1500},
+    {"zone": "Canal and Upper Egypt", "cities": ["Port Said", "Ismailia", "Suez", "Assiut", "Sohag", "Luxor", "Aswan"], "days": "3-6", "fee_egp": 55, "free_over_egp": 1500}
+  ]
+}

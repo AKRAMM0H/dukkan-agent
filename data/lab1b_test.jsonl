@@ -1,0 +1,12 @@
+{"id": "M01", "text": "Hi, my order DK-10482 still hasn't arrived. It's been six days.", "intent": "delivery_delay", "language": "english", "order_id": "DK-10482", "urgency": "high"}
+{"id": "M08", "text": "When will dk10517 be delivered? It was supposed to come last week.", "intent": "delivery_delay", "language": "english", "order_id": "DK-10517", "urgency": "high"}
+{"id": "M14", "text": "ما هي حالة الطلب رقم DK-10482؟", "intent": "order_status", "language": "arabic", "order_id": "DK-10482", "urgency": "normal"}
+{"id": "M17", "text": "وصلني المنتج تالفًا في الطلب DK-10533 وأطلب استبداله.", "intent": "return_request", "language": "arabic", "order_id": "DK-10533", "urgency": "high"}
+{"id": "M26", "text": "الأوردر DK-10482 فين؟", "intent": "order_status", "language": "egyptian", "order_id": "DK-10482", "urgency": "normal"}
+{"id": "M31", "text": "الأوردر DK-10517 اتأخر أسبوع ومحدش بيرد", "intent": "delivery_delay", "language": "egyptian", "order_id": "DK-10517", "urgency": "high"}
+{"id": "M34", "text": "اتخصم مني الفلوس مرتين في DK-10533", "intent": "complaint", "language": "egyptian", "order_id": "DK-10533", "urgency": "high"}
+{"id": "M37", "text": "3ayez a3raf el order rakam DK-10517 hywsal emta?", "intent": "order_status", "language": "franco", "order_id": "DK-10517", "urgency": "normal"}
+{"id": "M43", "text": "fein el order DK 10533?", "intent": "order_status", "language": "franco", "order_id": "DK-10533", "urgency": "normal"}
+{"id": "M39", "text": "el order bta3y et2a5ar gedan, DK-10482", "intent": "delivery_delay", "language": "franco", "order_id": "DK-10482", "urgency": "high"}
+{"id": "M51", "text": "Order DK-10517 فين؟ it's very late", "intent": "delivery_delay", "language": "mixed", "order_id": "DK-10517", "urgency": "high"}
+{"id": "M55", "text": "refund el DK-10490 please, el jacket msh 3agbny", "intent": "return_request", "language": "mixed", "order_id": "DK-10490", "urgency": "normal"}

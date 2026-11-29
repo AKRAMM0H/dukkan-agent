@@ -1,0 +1,60 @@
+{"id": "M01", "text": "Hi, my order DK-10482 still hasn't arrived. It's been six days.", "intent": "delivery_delay", "language": "english", "order_id": "DK-10482", "urgency": "high"}
+{"id": "M02", "text": "Where is my order DK-10517?", "intent": "order_status", "language": "english", "order_id": "DK-10517", "urgency": "normal"}
+{"id": "M03", "text": "I want to return the jacket from order DK-10490, it doesn't fit.", "intent": "return_request", "language": "english", "order_id": "DK-10490", "urgency": "normal"}
+{"id": "M04", "text": "The courier was rude and threw the box at my door. Order DK-10533.", "intent": "complaint", "language": "english", "order_id": "DK-10533", "urgency": "high"}
+{"id": "M05", "text": "Do you deliver to Aswan?", "intent": "other", "language": "english", "order_id": null, "urgency": "low"}
+{"id": "M06", "text": "Can I change the size of my shoes? Order number DK 10482", "intent": "return_request", "language": "english", "order_id": "DK-10482", "urgency": "normal"}
+{"id": "M07", "text": "I was charged twice for DK-10533, please fix this today.", "intent": "complaint", "language": "english", "order_id": "DK-10533", "urgency": "high"}
+{"id": "M08", "text": "When will dk10517 be delivered? It was supposed to come last week.", "intent": "delivery_delay", "language": "english", "order_id": "DK-10517", "urgency": "high"}
+{"id": "M09", "text": "What's your warranty on earbuds?", "intent": "other", "language": "english", "order_id": null, "urgency": "low"}
+{"id": "M10", "text": "Order DK-10455 status please", "intent": "order_status", "language": "english", "order_id": "DK-10455", "urgency": "normal"}
+{"id": "M11", "text": "My air fryer arrived broken. I need a replacement.", "intent": "return_request", "language": "english", "order_id": null, "urgency": "high"}
+{"id": "M12", "text": "Is cash on delivery available in Tanta?", "intent": "other", "language": "english", "order_id": null, "urgency": "low"}
+{"id": "M13", "text": "أريد إرجاع الحذاء الذي اشتريته الأسبوع الماضي، المقاس غير مناسب.", "intent": "return_request", "language": "arabic", "order_id": null, "urgency": "normal"}
+{"id": "M14", "text": "ما هي حالة الطلب رقم DK-10482؟", "intent": "order_status", "language": "arabic", "order_id": "DK-10482", "urgency": "normal"}
+{"id": "M15", "text": "لم يصل طلبي DK-10517 حتى الآن رغم مرور الموعد المحدد.", "intent": "delivery_delay", "language": "arabic", "order_id": "DK-10517", "urgency": "high"}
+{"id": "M16", "text": "هل الشحن مجاني إلى الإسكندرية؟", "intent": "other", "language": "arabic", "order_id": null, "urgency": "low"}
+{"id": "M17", "text": "وصلني المنتج تالفًا في الطلب DK-10533 وأطلب استبداله.", "intent": "return_request", "language": "arabic", "order_id": "DK-10533", "urgency": "high"}
+{"id": "M18", "text": "أشكو من سوء معاملة مندوب التوصيل.", "intent": "complaint", "language": "arabic", "order_id": null, "urgency": "high"}
+{"id": "M19", "text": "كم مدة ضمان الموبايل؟", "intent": "other", "language": "arabic", "order_id": null, "urgency": "low"}
+{"id": "M20", "text": "متى يصل الطلب DK-10467؟", "intent": "order_status", "language": "arabic", "order_id": "DK-10467", "urgency": "normal"}
+{"id": "M21", "text": "تم خصم المبلغ مرتين من بطاقتي، أرجو الحل بسرعة.", "intent": "complaint", "language": "arabic", "order_id": null, "urgency": "high"}
+{"id": "M22", "text": "هل يمكنني تغيير عنوان التوصيل للطلب DK-10482؟", "intent": "other", "language": "arabic", "order_id": "DK-10482", "urgency": "normal"}
+{"id": "M23", "text": "أريد استرداد المبلغ للطلب DK-10490.", "intent": "return_request", "language": "arabic", "order_id": "DK-10490", "urgency": "normal"}
+{"id": "M24", "text": "شكرًا على سرعة التوصيل.", "intent": "other", "language": "arabic", "order_id": null, "urgency": "low"}
+{"id": "M25", "text": "الأوردر بتاعي اتأخر جدًا، هو فين يا جماعة؟", "intent": "delivery_delay", "language": "egyptian", "order_id": null, "urgency": "high"}
+{"id": "M26", "text": "الأوردر DK-10482 فين؟", "intent": "order_status", "language": "egyptian", "order_id": "DK-10482", "urgency": "normal"}
+{"id": "M27", "text": "عايز أرجّع الجزمة، المقاس طلع صغير", "intent": "return_request", "language": "egyptian", "order_id": null, "urgency": "normal"}
+{"id": "M28", "text": "المندوب كلمني بقلة ذوق وما رضيش يستنى", "intent": "complaint", "language": "egyptian", "order_id": null, "urgency": "high"}
+{"id": "M29", "text": "الشحن لإسكندرية بكام؟", "intent": "other", "language": "egyptian", "order_id": null, "urgency": "low"}
+{"id": "M30", "text": "طلبت مقاس غلط في DK-10490 وعايز أبدله", "intent": "return_request", "language": "egyptian", "order_id": "DK-10490", "urgency": "normal"}
+{"id": "M31", "text": "الأوردر DK-10517 اتأخر أسبوع ومحدش بيرد", "intent": "delivery_delay", "language": "egyptian", "order_id": "DK-10517", "urgency": "high"}
+{"id": "M32", "text": "القلاية وصلت مكسورة!! عايز حل النهارده", "intent": "return_request", "language": "egyptian", "order_id": null, "urgency": "high"}
+{"id": "M33", "text": "الضمان على الموبايل كام شهر؟", "intent": "other", "language": "egyptian", "order_id": null, "urgency": "low"}
+{"id": "M34", "text": "اتخصم مني الفلوس مرتين في DK-10533", "intent": "complaint", "language": "egyptian", "order_id": "DK-10533", "urgency": "high"}
+{"id": "M35", "text": "ينفع أدفع كاش عند الاستلام في طنطا؟", "intent": "other", "language": "egyptian", "order_id": null, "urgency": "low"}
+{"id": "M36", "text": "الأوردر رقم DK-10461 وصل ولا لسه؟", "intent": "order_status", "language": "egyptian", "order_id": "DK-10461", "urgency": "normal"}
+{"id": "M37", "text": "3ayez a3raf el order rakam DK-10517 hywsal emta?", "intent": "order_status", "language": "franco", "order_id": "DK-10517", "urgency": "normal"}
+{"id": "M38", "text": "3ayez arga3 el shoes, el size msh mazboot", "intent": "return_request", "language": "franco", "order_id": null, "urgency": "normal"}
+{"id": "M39", "text": "el order bta3y et2a5ar gedan, DK-10482", "intent": "delivery_delay", "language": "franco", "order_id": "DK-10482", "urgency": "high"}
+{"id": "M40", "text": "el mandoob kan wa7esh awy w msh mo7taram", "intent": "complaint", "language": "franco", "order_id": null, "urgency": "high"}
+{"id": "M41", "text": "el shipping le eskendereya b kam?", "intent": "other", "language": "franco", "order_id": null, "urgency": "low"}
+{"id": "M42", "text": "3ayez arga3 7aga kant sale", "intent": "return_request", "language": "franco", "order_id": null, "urgency": "normal"}
+{"id": "M43", "text": "fein el order DK 10533?", "intent": "order_status", "language": "franco", "order_id": "DK-10533", "urgency": "normal"}
+{"id": "M44", "text": "et5asam meny marteen ya gama3a 3ala DK-10533!!", "intent": "complaint", "language": "franco", "order_id": "DK-10533", "urgency": "high"}
+{"id": "M45", "text": "el damaan 3al mobile kam shahr?", "intent": "other", "language": "franco", "order_id": null, "urgency": "low"}
+{"id": "M46", "text": "el air fryer wesel maksoor, 3ayez badal", "intent": "return_request", "language": "franco", "order_id": null, "urgency": "high"}
+{"id": "M47", "text": "3ayez a3raf el order DK 1O482 fein", "intent": "order_status", "language": "franco", "order_id": "DK-1O482", "urgency": "normal"}
+{"id": "M48", "text": "momken a3'ayar el address?", "intent": "other", "language": "franco", "order_id": null, "urgency": "low"}
+{"id": "M49", "text": "Hi, الأوردر DK-10482 لسه ما وصلش", "intent": "delivery_delay", "language": "mixed", "order_id": "DK-10482", "urgency": "high"}
+{"id": "M50", "text": "I want to return el gazma please", "intent": "return_request", "language": "mixed", "order_id": null, "urgency": "normal"}
+{"id": "M51", "text": "Order DK-10517 فين؟ it's very late", "intent": "delivery_delay", "language": "mixed", "order_id": "DK-10517", "urgency": "high"}
+{"id": "M52", "text": "the delivery guy was very rude, مش مقبول", "intent": "complaint", "language": "mixed", "order_id": null, "urgency": "high"}
+{"id": "M53", "text": "Is shipping free لو الطلب فوق 500؟", "intent": "other", "language": "mixed", "order_id": null, "urgency": "low"}
+{"id": "M54", "text": "Please check order DK-10455, عايز أعرف الحالة", "intent": "order_status", "language": "mixed", "order_id": "DK-10455", "urgency": "normal"}
+{"id": "M55", "text": "refund el DK-10490 please, el jacket msh 3agbny", "intent": "return_request", "language": "mixed", "order_id": "DK-10490", "urgency": "normal"}
+{"id": "M56", "text": "charged twice on my card يا جماعة", "intent": "complaint", "language": "mixed", "order_id": null, "urgency": "high"}
+{"id": "M57", "text": "warranty bta3 el earbuds kam?", "intent": "other", "language": "mixed", "order_id": null, "urgency": "low"}
+{"id": "M58", "text": "where is DK-10467 بالظبط؟", "intent": "order_status", "language": "mixed", "order_id": "DK-10467", "urgency": "normal"}
+{"id": "M59", "text": "the kettle stopped working بعد أسبوع", "intent": "return_request", "language": "mixed", "order_id": null, "urgency": "normal"}
+{"id": "M60", "text": "thanks, وصل الأوردر سليم", "intent": "other", "language": "mixed", "order_id": null, "urgency": "low"}
