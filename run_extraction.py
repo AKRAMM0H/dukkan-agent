@@ -26,7 +26,8 @@ from dukkan_extractor.agent import MessageIntent, root_agent  # noqa: E402
 def final_text(events) -> str:
     for ev in reversed(events):
         if ev.content and ev.content.parts:
-            t = "".join(p.text or "" for p in ev.content.parts)
+            # Skip reasoning ("thought") parts: reasoning models such as gpt-oss return them before the JSON.
+            t = "".join(p.text or "" for p in ev.content.parts if not p.thought)
             if t.strip():
                 return t
     return ""
