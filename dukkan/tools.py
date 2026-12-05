@@ -8,11 +8,13 @@ Tools that write:  create_ticket, create_return_request
 Agents must wrap the tools that write in FunctionTool(..., require_confirmation=True)
 so ADK asks the customer before anything is recorded.
 """
+from google.adk.tools import ToolContext
+
 from dukkan.db import find_order, find_policy, normalise_order_id, save_return_request, save_ticket
 from dukkan.rag.search import search_policies  # noqa: F401  (Lab 2a)
 
 
-def get_order_status(order_id: str) -> dict:
+def get_order_status(order_id: str, tool_context: ToolContext = None) -> dict:
     """Look up one Dukkan order by its ID.
 
     Use this for any question about where an order is, when it will arrive,
@@ -27,8 +29,11 @@ def get_order_status(order_id: str) -> dict:
     if order is None:
         return {"error": f"order {normalise_order_id(order_id)} not found"}
     order.pop("customer_id", None)
-    # Stretch task (Lab 2a): remember the order in session state, so a follow-up
-    # like "and can I return it?" works without the ID. See slide 6.
+    if tool_context is not None:
+        # Short-term memory: remember the order being discussed, so a follow-up
+        # like "and can I return it?" works without the ID. ADK fills in
+        # tool_context; the model never sees this parameter.
+        tool_context.state["current_order"] = order["order_id"]
     return order
 
 
