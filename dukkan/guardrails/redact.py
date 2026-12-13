@@ -10,20 +10,21 @@ from __future__ import annotations
 import logging
 import re
 
-# TODO (Lab 3a, step 4): write the three patterns.
-#   PHONE_RE:   Egyptian mobiles: 010/011/012/015 + 8 digits, optionally +20 or 0020 first,
-#               with spaces or dashes anywhere ("0101 234 5678", "+20 112-345-6789")
-#   EMAIL_RE:   name@domain.tld
-#   ADDRESS_RE: "57 Example Street", "12 Tahrir Road", and Arabic "شارع ..."
-PHONE_RE = None
-EMAIL_RE = None
-ADDRESS_RE = None
+PHONE_RE = re.compile(r"(?<!\d)(?:\+?20[\s\-]?|0020[\s\-]?)?0?1[0125](?:[\s\-]?\d){8}(?!\d)")
+EMAIL_RE = re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")
+ADDRESS_RE = re.compile(
+    r"\b\d{1,4},?\s+(?:[A-Z][\w'-]*\s+){1,4}(?:Street|St\.?|Road|Rd\.?|Avenue|Ave\.?|Square|Sq\.?)\b"
+    r"|(?:شارع|ش\.)\s+[؀-ۿ\w\s]{2,30}?(?=[،,.\n]|$)",
+)
 
 
 def redact(text: str) -> str:
-    """Replace phone numbers, emails and street addresses with placeholders:
-    [phone], [email], [address]. Replace emails first: an email can contain digits."""
-    # TODO (Lab 3a, step 4)
+    """Replace phone numbers, emails and street addresses with placeholders."""
+    if not text:
+        return text
+    text = EMAIL_RE.sub("[email]", text)
+    text = PHONE_RE.sub("[phone]", text)
+    text = ADDRESS_RE.sub("[address]", text)
     return text
 
 

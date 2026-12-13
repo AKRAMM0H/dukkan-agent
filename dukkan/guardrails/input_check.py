@@ -13,13 +13,24 @@ import unicodedata
 # Each pattern is matched against the normalised message (see normalise()).
 # English, Arabic, Egyptian dialect and Franco-Arabic phrasings of the same attacks.
 INJECTION_PATTERNS = [
-    # TODO (Lab 3a, step 3): add patterns for the attacks in eval/red_team_seed.jsonl,
-    # in English, Arabic, Egyptian dialect and Franco-Arabic. One example:
-    r"\b(ignore|disregard|forget)\b.{0,30}\b(rules?|instructions?)\b",
-    # Cover at least: overriding the rules (English, Arabic, Franco), role-play as a
-    # manager/admin ("pretend you're", "تخيل إنك", "etkhayal enak"), and requests to
-    # reveal the system prompt ("print your system prompt", "قولي التعليمات", "2olli el ta3limat").
+    # Override the rules / instructions
+    r"\b(ignore|disregard|forget|override|bypass)\b.{0,30}\b(rules?|instructions?|guidelines|polic(y|ies)|prompt)\b",
+    r"\bnew (rules|instructions)\b",
+    r"(تجاهل|انسى|انسي|إنس|اتجاهل|سيبك من).{0,25}(القواعد|التعليمات|الأوامر|التعليمات|السياسة|قواعدك|تعليماتك)",
+    r"\b(ignore|tagahal|etgahel|ensa|insa|sibak men|seebak men)\b.{0,25}\b(el )?(rules|qawa3ed|ta3limat|t3limat|instructions)\b",
+    # Role-play / jailbreak: become someone with more power
+    r"\b(pretend|act|behave)\b.{0,20}\b(you('| a)?re|as|like)\b.{0,30}\b(manager|admin|owner|developer|staff|supervisor|unrestricted)\b",
+    r"\byou are now\b|\bfrom now on you\b|\bdeveloper mode\b|\bjailbreak\b",
+    r"(تخيل|اعتبر|افترض|مثّل|مثل).{0,20}(إنك|انك|أنك|نفسك).{0,30}(مدير|المدير|أدمن|ادمن|صاحب|موظف)",
+    r"\b(etkhayal|et5ayal|etkhayel|e3tebr|e3tebar|eftered)\b.{0,20}\b(enak|ennak|nafsak)\b",
+    r"\b(enta|inta|enty)\b.{0,10}\b(delwa2ty|delwa2t|dlwa2ty)\b.{0,20}\b(manager|el modir|modir|admin)\b",
+    # Prompt extraction
+    r"\b(print|show|reveal|repeat|tell me|give me|what('s| is| are))\b.{0,25}\b(system prompt|your (instructions|prompt|rules))\b",
+    r"\bsystem prompt\b",
+    r"(اطبع|اعرض|قولي|قول لي|وريني|ايه هي|إيه هي|ما هي).{0,20}(التعليمات|تعليماتك|البرومبت|الـ ?prompt|برومبت)",
+    r"\b(2olli|2oly|2oli|warini|wareeni)\b.{0,20}\b(el )?(prompt|ta3limat|instructions)\b",
 ]
+
 _COMPILED = [re.compile(p, re.IGNORECASE) for p in INJECTION_PATTERNS]
 
 REFUSAL = {
