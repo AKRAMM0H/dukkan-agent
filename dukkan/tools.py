@@ -14,7 +14,7 @@ from dukkan.db import find_order, find_policy, normalise_order_id, save_return_r
 from dukkan.rag.search import search_policies  # noqa: F401  (Lab 2a)
 
 
-def get_order_status(order_id: str, tool_context: ToolContext) -> dict:
+def get_order_status(order_id: str, tool_context: ToolContext | None = None) -> dict:
     """Look up one Dukkan order by its ID.
 
     Use this for any question about where an order is, when it will arrive,
@@ -30,8 +30,10 @@ def get_order_status(order_id: str, tool_context: ToolContext) -> dict:
         return {"error": f"order {normalise_order_id(order_id)} not found"}
     order.pop("customer_id", None)
     # Remember the order in session state, so a follow-up like
-    # "and can I return it?" works without the ID.
-    tool_context.state["current_order"] = order["order_id"]
+    # "and can I return it?" works without the ID. Plain callers (the LangChain /
+    # LangGraph comparison, scripts, tests) pass no context, so this is optional.
+    if tool_context is not None:
+        tool_context.state["current_order"] = order["order_id"]
     return order
 
 

@@ -11,6 +11,8 @@ The step limit (ADK_MAX_LLM_CALLS) applies to the whole run.
 
 Lab 2c reuses build_complaint_flow() as the complaints specialist.
 """
+import os
+
 from google.adk import Agent, Workflow
 from google.adk.tools import FunctionTool
 from google.genai import types
@@ -21,6 +23,7 @@ from dukkan.tools import create_ticket, get_order_status, search_policies
 # The planner's reply is saved in session state under this key (output_key below).
 # In an instruction, "{plan}" is replaced with that saved value.
 PLAN_KEY = "plan"
+DRAFT_KEY = "draft_reply"  # used only by the optional reflection step
 
 PLANNER_INSTRUCTION = """You plan how Dukkan's support team handles a customer complaint.
 Dukkan is an Egyptian online store. Do not answer the customer and do not call any tools.
@@ -104,7 +107,7 @@ def build_executor(model=None) -> Agent:
         description="Carries out the complaint plan with the order, policy and ticket tools.",
         instruction=EXECUTOR_INSTRUCTION,
         # The reviewer (stretch) reads the draft from session state.
-        output_key="draft_reply",
+        output_key=DRAFT_KEY,
         tools=[
             get_order_status,
             search_policies,
@@ -128,7 +131,10 @@ def build_complaint_flow(name: str = "dukkan_complaints", model=None, reflection
 
     With reflection=True, a reviewer runs after the executor, checks the reply
     against the plan and the customer's language, and revises it at most once.
+    reflection=None reads COMPLAINTS_REFLECTION from .env (off by default).
     """
+    if reflection is None:
+        reflection = os.getenv("COMPLAINTS_REFLECTION", "false").strip().lower() == "true"
     planner = build_planner(model)
     executor = build_executor(model)
     chain = ("START", planner, executor, build_reviewer(model)) if reflection else ("START", planner, executor)
