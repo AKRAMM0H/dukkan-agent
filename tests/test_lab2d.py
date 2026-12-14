@@ -121,3 +121,23 @@ async def test_judge_reply_that_is_not_json_counts_as_a_failure():
     judge = evaluate_rag.build_judge(ScriptedLlm(replies=[text("looks fine to me")], requests=[]))
     v = await evaluate_rag.judge_answer(judge, {"question": "q", "expected_answer": "a"}, "a", [])
     assert v.correct is False and "not valid JSON" in v.reason
+
+
+def test_solution_reranker_reorders_candidates(rag_store, monkeypatch):
+    """Lab 2d solution option: a cross-encoder picks the best RAG_TOP_K of 20 candidates."""
+    from dukkan import config
+    from dukkan.rag import search
+
+    class PreferWarranty:
+        def predict(self, pairs):
+            return [1.0 if "warranty" in text.lower() or "ضمان" in text else 0.0 for _, text in pairs]
+
+    monkeypatch.setattr(config, "RAG_TOP_K", 3)
+    search.set_reranker(PreferWarranty())
+    try:
+        out = search.search_policies("How long do card refunds take?", "english")
+    finally:
+        search.set_reranker(None)
+    assert len(out["results"]) == 3
+    assert all(r["doc"] == "warranty.en.md" for r in out["results"])  # pulled up from the 20 candidates
+    assert "rerank_score" in out["results"][0]

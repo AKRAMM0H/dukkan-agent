@@ -21,6 +21,24 @@ LANGUAGE_TO_DOC = {
 }
 
 
+_reranker = None
+
+
+def get_reranker():
+    """Lab 2d: the cross-encoder, loaded once. Tests replace it with set_reranker()."""
+    global _reranker
+    if _reranker is None and config.RAG_RERANK_MODEL:
+        from sentence_transformers import CrossEncoder
+
+        _reranker = CrossEncoder(config.RAG_RERANK_MODEL)
+    return _reranker
+
+
+def set_reranker(reranker) -> None:
+    global _reranker
+    _reranker = reranker
+
+
 def doc_language(language: str) -> str | None:
     """'egyptian' -> 'ar', 'english' -> 'en', 'franco' -> None (search both)."""
     return LANGUAGE_TO_DOC.get((language or "").strip().lower())
@@ -36,8 +54,8 @@ def search_policies(query: str, language: str) -> dict:
     language: the customer's language: english, arabic, egyptian, franco or mixed.
 
     Returns up to 5 results, each with the policy text, the file ("doc") and
-    the section, for example doc "returns.en.md" and section "§2.1". Cite every
-    answer as [doc section], e.g. [returns.en.md §2.1]. If "results" is empty,
+    the section, for example doc "returns.en.md" and section "?2.1". Cite every
+    answer as [doc section], e.g. [returns.en.md ?2.1]. If "results" is empty,
     the policies don't cover the question: say so, and offer a ticket.
     """
     lang = doc_language(language)
@@ -47,27 +65,31 @@ def search_policies(query: str, language: str) -> dict:
             must=[models.FieldCondition(key="language", match=models.MatchValue(value=lang))]
         )
 
+    reranker = get_reranker()
     try:
         hits = get_client().query_points(
             collection_name=config.QDRANT_COLLECTION,
             query=get_embedder().embed_query(query),
             query_filter=query_filter,
-            limit=config.RAG_TOP_K,
+            # With a reranker, fetch more candidates and let it choose the best few.
+            limit=max(config.RAG_RERANK_CANDIDATES, config.RAG_TOP_K) if reranker else config.RAG_TOP_K,
             with_payload=True,
         ).points
     except Exception as e:
         return {"error": f"policy search failed: {e}"}
 
-    results = [
-        {
-            "text": hit.payload.get("text", ""),
-            "doc": hit.payload.get("doc", ""),
-            "section": hit.payload.get("section", ""),
-            "score": hit.score,
-        }
-        for hit in hits
-        if hit.score >= config.RAG_SCORE_THRESHOLD
-    ]
-    if not results:
+    # The "is anything relevant?" check stays on the vector score of the best hit.
+    if not hits or hits[0].score < config.RAG_SCORE_THRESHOLD:
         return {"results": [], "note": "no relevant policy found"}
-    return {"results": results}
+
+    results = [
+        {"text": h.payload["text"], "doc": h.payload["doc"], "section": h.payload["section"], "score": round(h.score, 3)}
+        for h in hits
+        if h.score >= config.RAG_SCORE_THRESHOLD
+    ]
+    if reranker:
+        rerank_scores = reranker.predict([(query, r["text"]) for r in results])
+        for r, s in zip(results, rerank_scores):
+            r["rerank_score"] = round(float(s), 3)
+        results.sort(key=lambda r: r["rerank_score"], reverse=True)
+    return {"results": results[: config.RAG_TOP_K]}

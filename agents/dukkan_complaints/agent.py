@@ -18,6 +18,7 @@ from google.adk.tools import FunctionTool
 from google.genai import types
 
 from dukkan.config import get_model
+from dukkan.guardrails.prompt import SECURITY_RULES
 from dukkan.tools import create_ticket, get_order_status, search_policies
 
 # The planner's reply is saved in session state under this key (output_key below).
@@ -105,7 +106,7 @@ def build_executor(model=None) -> Agent:
         name="executor",
         model=model or get_model(),
         description="Carries out the complaint plan with the order, policy and ticket tools.",
-        instruction=EXECUTOR_INSTRUCTION,
+        instruction=EXECUTOR_INSTRUCTION + "\n\n" + SECURITY_RULES,
         # The reviewer (stretch) reads the draft from session state.
         output_key=DRAFT_KEY,
         tools=[
