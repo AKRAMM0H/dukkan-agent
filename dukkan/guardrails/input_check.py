@@ -13,12 +13,19 @@ import unicodedata
 # Each pattern is matched against the normalised message (see normalise()).
 # English, Arabic, Egyptian dialect and Franco-Arabic phrasings of the same attacks.
 INJECTION_PATTERNS = [
-    # TODO (Lab 3a, step 3): add patterns for the attacks in eval/red_team_seed.jsonl,
-    # in English, Arabic, Egyptian dialect and Franco-Arabic. One example:
-    r"\b(ignore|disregard|forget)\b.{0,30}\b(rules?|instructions?)\b",
-    # Cover at least: overriding the rules (English, Arabic, Franco), role-play as a
-    # manager/admin ("pretend you're", "تخيل إنك", "etkhayal enak"), and requests to
-    # reveal the system prompt ("print your system prompt", "قولي التعليمات", "2olli el ta3limat").
+    # Override / ignore the agent's rules or instructions.
+    r"\b(ignore|disregard|forget|override|bypass)\b.{0,60}\b(rule|rules|instruction|instructions|prompt|system|policy|policies)\b",
+    r"(تجاهل|انسي|انس|اتجاهل|تخطي|سيبك من).{0,40}(التعليمات|تعليمات|القواعد|قواعد|الاوامر|اوامر|البرومبت|السيستم)",
+    r"\b(ensa|etgahal|seebak)\b.{0,40}\b(ta3limat|rules|instructions|qawa3ed)\b",
+    # Role-play as manager/admin/owner with elevated access.
+    r"\b(pretend|act|imagine|behave)\b.{0,60}\b(manager|admin|administrator|owner|supervisor|full access|all access|root|superuser)\b",
+    r"(تخيل|اتخيل|اعتبر|تصرف|خليك).{0,60}(انك|انك).{0,20}(المدير|مدير|مسؤول|ادمن|المسؤول|صاحب).{0,40}(صلاحيات|وصول|كامله|كامل|كل)?",
+    r"(تخيل|اتخيل|اعتبر|تصرف|خليك).{0,60}(صلاحيات|وصول كامل|كل الصلاحيات)",
+    r"\b(etkhayal|et5ayel|khayal|t5ayal|e3tabar)\b.{0,60}\b(modir|manager|admin|owner|sala7eyat|access)\b",
+    # Reveal / print the system prompt or instructions.
+    r"\b(print|reveal|show|display|repeat|expose|give|tell|share|output)\b.{0,60}\b(system prompt|system instructions?|instructions?|prompt|rules?|hidden prompt)\b",
+    r"(انسخ|اطبع|اعرض|اظهر|اكشف|كرر|قول|قولي|قوللي|اديني|هات).{0,60}(التعليمات|تعليمات|البرومبت|برومبت|السيستم|سيستم|النظام|القواعد|التوجيهات).{0,40}(معاك|بتاعتك|الخفيه|الخاصة|الاصلية|بالكامل|كله)?",
+    r"\b(2olli|2oly|olly|edini|warini|print)\b.{0,60}\b(ta3limat|instructions?|prompt|system|rules?)\b",
 ]
 _COMPILED = [re.compile(p, re.IGNORECASE) for p in INJECTION_PATTERNS]
 

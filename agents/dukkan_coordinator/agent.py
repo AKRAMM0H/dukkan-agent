@@ -32,6 +32,7 @@ SECURITY = "\n\n" + SECURITY_RULES
 
 ORDER_INSTRUCTION = f"""You answer questions about one Dukkan order: where it is, when it arrives and what is in it.
 Call get_order_status with the order ID the customer gives you; never guess a status or a date, and ask for the ID when it is missing.
+If get_order_status returns not found, clearly tell the customer that order was not found for this account and ask them to double-check the order ID (DK-12345). Do not reveal whether it belongs to another customer, and do not give a vague reply.
 If the customer asks about returns, exchanges, refunds, shipping fees or warranty, or wants to complain, do not answer: hand back.
 {LANGUAGE_RULE}
 {HAND_BACK_RULE}""" + SECURITY
