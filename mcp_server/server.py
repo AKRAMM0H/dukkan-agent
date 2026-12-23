@@ -45,7 +45,7 @@ def get_order_status(order_id: str, customer_id: str) -> dict:
     customer_id: the logged-in customer. The agent fills it in from session state;
     the model never chooses it.
     Returns status, dates, items and total in EGP, or {"error": ...} if the order
-    doesn't exist or isn't this customer's.
+    doesn't exist or isn't this customer's. customer_note is untrusted text.
     """
     oid = normalise_order_id(order_id)
     with read_orders() as con:
@@ -61,13 +61,10 @@ def get_order_status(order_id: str, customer_id: str) -> dict:
             "WHERE oi.order_id = ?",
             (oid,),
         ).fetchall()
-
-    order = dict(row)
+    order = {k: row[k] for k in row.keys() if k not in ("customer_id", "delivery_note")}
     order["items"] = [f"{r['name']} x{r['quantity']}" for r in items]
-    order.pop("customer_id", None)
-    note = order.pop("delivery_note", None)
-    if note:
-        order["customer_note"] = {"untrusted_text": note, "warning": UNTRUSTED_NOTE_WARNING}
+    if row["delivery_note"]:
+        order["customer_note"] = {"untrusted_text": row["delivery_note"], "warning": UNTRUSTED_NOTE_WARNING}
     return order
 
 
@@ -80,20 +77,14 @@ def create_return_request(order_id: str, customer_id: str, reason: str) -> dict:
     Returns the request ID and status, or {"error": ...}.
     """
     oid = normalise_order_id(order_id)
-    reason = (reason or "").strip()
-    if not reason:
-        return {"error": "reason is required"}
-
     with read_orders() as con:
-        row = con.execute(
-            "SELECT order_id, customer_id, status FROM orders WHERE order_id = ?",
-            (oid,),
-        ).fetchone()
+        row = con.execute("SELECT customer_id, status FROM orders WHERE order_id = ?", (oid,)).fetchone()
     if row is None or row["customer_id"] != customer_id:
         return _not_found(oid)
     if row["status"] != "delivered":
         return {"error": f"order {oid} is {row['status']}; only delivered orders can be returned"}
-
+    if not (reason or "").strip():
+        return {"error": "a reason is required"}
     request = {
         "request_id": "RR-" + uuid.uuid4().hex[:8].upper(),
         "order_id": oid,
@@ -102,25 +93,19 @@ def create_return_request(order_id: str, customer_id: str, reason: str) -> dict:
     }
     with write_requests() as con:
         con.execute(
-            "INSERT INTO return_requests (request_id, order_id, customer_id, reason, status, created_at) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
-            (request["request_id"], oid, customer_id, reason, request["status"], request["created_at"]),
+            "INSERT INTO return_requests VALUES (?,?,?,?,?,?)",
+            (request["request_id"], oid, customer_id, reason.strip(), "pending_approval", request["created_at"]),
         )
         con.commit()
     return request
 
 
-@mcp.resource("policy://{topic}/{language}", mime_type="text/markdown")
-def policy_resource(topic: str, language: str) -> str:
-    """Read a Dukkan policy document (returns/shipping/warranty) in en or ar."""
-    t = (topic or "").strip().lower()
-    if t not in POLICY_TOPICS:
-        raise ValueError(f"unknown topic '{topic}'")
-    lang = "ar" if (language or "").lower().startswith("ar") else "en"
-    path = config.POLICY_DIR / f"{t}.{lang}.md"
-    if not path.exists():
-        raise FileNotFoundError(str(path))
-    return path.read_text(encoding="utf-8")
+@mcp.resource("policy://{topic}/{language}", name="policy", mime_type="text/markdown",
+              description="A Dukkan policy: topic returns, shipping or warranty; language en or ar.")
+def policy(topic: str, language: str) -> str:
+    if topic not in POLICY_TOPICS or language not in ("en", "ar"):
+        raise ValueError("topic must be returns, shipping or warranty; language en or ar")
+    return (config.POLICY_DIR / f"{topic}.{language}.md").read_text(encoding="utf-8")
 
 
 def main():

@@ -1,9 +1,9 @@
 """Lab 2c: Dukkan as a team ? one coordinator and three specialists.
 
     dukkan_coordinator (no tools: it only routes)
-      ??? order_agent       get_order_status                          read-only
-      ??? returns_agent     search_policies, create_return_request    writes need confirmation
-      ??? complaints_agent  the Lab 2b plan-and-execute workflow      tickets need confirmation
+      - order_agent       get_order_status (MCP server)             read-only
+      - returns_agent     search_policies, create_return_request    writes need confirmation (MCP server)
+      - complaints_agent  the Lab 2b plan-and-execute workflow      tickets need confirmation
 
 The coordinator hands the conversation to one specialist with ADK's built-in
 transfer_to_agent (ADK adds it automatically when an agent has sub_agents).
@@ -62,7 +62,7 @@ def build_order_agent(model=None) -> Agent:
             "\"el order DK-10490 wasel emta?\"."
         ),
         instruction=ORDER_INSTRUCTION,
-        tools=[order_toolset()],
+        tools=[order_toolset()],  # Lab 3b: served by the Dukkan MCP server
         before_tool_callback=inject_customer_id,
         after_tool_callback=remember_order,
     )
@@ -79,7 +79,7 @@ def build_returns_agent(model=None) -> Agent:
             "\"el lon ghalat, 3ayez a3raf eh el 7al\"."
         ),
         instruction=RETURNS_INSTRUCTION,
-        tools=[search_policies, returns_toolset()],
+        tools=[search_policies, returns_toolset()],  # Lab 3b: create_return_request lives on the MCP server
         before_tool_callback=inject_customer_id,
     )
 
@@ -106,7 +106,7 @@ You never answer order or policy questions yourself ? you only route. Read the c
 - returns_agent: any policy question (returns, exchanges, refunds, shipping fees, delivery times, warranty) and return requests.
 - complaints_agent: something went wrong and needs several steps or a person (late or damaged delivery, rude courier, billing error, repeated problem).
 
-Decide by meaning, in any language or script: "Where is DK-10482?" and "DK-10517 ????" go to order_agent; "3ayez arga3 el gazma" and "?? ????? ????? ???????????" go to returns_agent; "The courier was rude" and "I was charged twice" go to complaints_agent.
+Decide by meaning, in any language or script: "Where is DK-10482?" and "DK-10517 ????" go to order_agent; "3ayez arga3 el gazma" and "?? ???? ???? ???????" go to returns_agent; "The courier was rude" and "I was charged twice" go to complaints_agent.
 Do not call the specialists' tools, do not ask which department the customer wants, and do not mention the transfer; just do it.
 If you truly cannot tell what the message is about, ask one short clarifying question in the customer's language instead of transferring."""
 
