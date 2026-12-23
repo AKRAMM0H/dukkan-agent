@@ -2,15 +2,16 @@
 from __future__ import annotations
 
 import sqlite3
-import time  # noqa: F401
-import uuid  # noqa: F401
+import time
+import uuid
+from pathlib import Path
 
 from google.adk.tools import ToolContext
-from google.genai import types  # noqa: F401
+from google.genai import types
 
 from dukkan import config
-from dukkan.analytics.sandbox import run_chart_code  # noqa: F401
-from dukkan.analytics.sql_guard import QueryRejected, check_query  # noqa: F401
+from dukkan.analytics.sandbox import run_chart_code
+from dukkan.analytics.sql_guard import QueryRejected, check_query
 
 
 def _read_only_connection() -> sqlite3.Connection:
@@ -25,14 +26,24 @@ def run_sql(query: str) -> dict:
     A LIMIT is added if the query has none. Returns {"sql", "columns", "rows", "row_count"},
     or {"error", "sql"} if the query was rejected or failed: then fix the SQL and try again.
     """
-    # TODO (Lab 3c, step 2), before running anything:
-    # 1. sql = check_query(query); on QueryRejected return {"error": f"query rejected: {e}", "sql": query}
-    # 2. con = _read_only_connection()
-    # 3. a 5-second timeout: deadline = time.monotonic() + config.SQL_TIMEOUT_SECONDS
-    #    con.set_progress_handler(lambda: int(time.monotonic() > deadline), 10_000)
-    # 4. run it; return {"sql", "columns" (from cursor.description), "rows" (lists), "row_count"}
-    #    sqlite3.OperationalError -> {"error": str(e), "sql": sql}. Close the connection.
-    raise NotImplementedError("Lab 3c step 2")
+    try:
+        sql = check_query(query)
+    except QueryRejected as e:
+        return {"error": f"query rejected: {e}", "sql": query}
+
+    con = _read_only_connection()
+    con.row_factory = sqlite3.Row
+    deadline = time.monotonic() + config.SQL_TIMEOUT_SECONDS
+    con.set_progress_handler(lambda: int(time.monotonic() > deadline), 10_000)
+    try:
+        cur = con.execute(sql)
+        rows = [list(r) for r in cur.fetchall()]
+        columns = [d[0] for d in (cur.description or [])]
+        return {"sql": sql, "columns": columns, "rows": rows, "row_count": len(rows)}
+    except sqlite3.OperationalError as e:
+        return {"error": str(e), "sql": sql}
+    finally:
+        con.close()
 
 
 CHART_CODE = {
@@ -51,11 +62,54 @@ async def make_chart(data: list, kind: str, title: str, tool_context: ToolContex
     title: a short chart title.
     Returns {"chart": path} or {"error": ...}.
     """
-    # TODO (Lab 3c, step 3):
-    # 1. check kind is in CHART_CODE and every row is [label, number] (errors as data)
-    # 2. code = CHART_CODE[kind] + f"\nax.set_title({title!r})"
-    # 3. result = run_chart_code(code, rows, config.CHART_DIR / f"chart-{uuid.uuid4().hex[:8]}.png")
-    # 4. return {"chart": result["path"]} or {"error": result["error"]}
-    # Optional: save the PNG as an artifact so ADK web shows it:
-    #    await tool_context.save_artifact(name, types.Part.from_bytes(data=png, mime_type="image/png"))
-    raise NotImplementedError("Lab 3c step 3")
+    if kind not in CHART_CODE:
+        return {"error": f"unsupported chart kind '{kind}'. Use one of: {', '.join(CHART_CODE)}"}
+    if not isinstance(data, list) or not data:
+        return {"error": "data must be a non-empty list of [label, number] rows"}
+    rows = []
+    for row in data:
+        if not isinstance(row, (list, tuple)) or len(row) != 2:
+            return {"error": "each row must be [label, number]"}
+        label, value = row
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return {"error": "each row value must be a number"}
+        rows.append([label, float(value)])
+
+    code = CHART_CODE[kind] + f"\nax.set_title({title!r})"
+    out_path = Path(config.CHART_DIR) / f"chart-{uuid.uuid4().hex[:8]}.png"
+    result = run_chart_code(code, rows, out_path)
+    if not result.get("ok"):
+        return {"error": result.get("error", "chart failed")}
+
+    if tool_context is not None:
+        try:
+            png = out_path.read_bytes()
+            await tool_context.save_artifact(
+                out_path.name,
+                types.Part.from_bytes(data=png, mime_type="image/png"),
+            )
+        except Exception:
+            pass
+    return {"chart": result["path"]}
+
+
+def check_delivery_dates() -> dict:
+    """Data-quality check: find delivered orders whose delivered_date is before shipped_date."""
+    try:
+        sql = check_query(
+            "SELECT order_id, shipped_date, delivered_date FROM deliveries "
+            "WHERE delivered_date IS NOT NULL AND shipped_date IS NOT NULL AND delivered_date < shipped_date "
+            "ORDER BY order_id"
+        )
+    except QueryRejected as e:
+        return {"error": f"query rejected: {e}"}
+
+    con = _read_only_connection()
+    con.row_factory = sqlite3.Row
+    try:
+        rows = [list(r) for r in con.execute(sql).fetchall()]
+        return {"sql": sql, "columns": ["order_id", "shipped_date", "delivered_date"], "rows": rows, "count": len(rows)}
+    except sqlite3.OperationalError as e:
+        return {"error": str(e), "sql": sql}
+    finally:
+        con.close()
