@@ -14,22 +14,13 @@ The specialists use SPECIALIST_MODEL if it is set in .env; the coordinator
 uses DUKKAN_MODEL.
 """
 from google.adk import Agent
-from google.adk.tools import FunctionTool  # noqa: F401  (for create_return_request)
 from google.genai import types
 
 from dukkan.config import get_model
 from dukkan.guardrails import attach_guardrails
 from dukkan.guardrails.prompt import SECURITY_RULES
-from dukkan.tools import create_return_request, get_order_status, search_policies
-
-# TODO (Lab 3b, step 5): move the order and returns tools to the MCP server.
-#   from dukkan.mcp_tools import inject_customer_id, order_toolset, remember_order, returns_toolset
-#   order_agent:   tools=[order_toolset()],
-#                  before_tool_callback=inject_customer_id, after_tool_callback=remember_order
-#   returns_agent: tools=[search_policies, returns_toolset()],   # returns_toolset() asks to confirm
-#                  before_tool_callback=inject_customer_id
-#   Tell both agents in their instructions to leave customer_id empty: inject_customer_id fills it
-#   in from session state. Then remove the local get_order_status / create_return_request imports.
+from dukkan.mcp_tools import inject_customer_id, order_toolset, remember_order, returns_toolset
+from dukkan.tools import search_policies
 from dukkan_complaints.agent import build_complaint_flow
 
 LANGUAGE_RULE = "Reply in the customer's language style: English, Arabic, Egyptian dialect or Franco-Arabic."
@@ -41,6 +32,7 @@ SECURITY = "\n\n" + SECURITY_RULES
 
 ORDER_INSTRUCTION = f"""You answer questions about one Dukkan order: where it is, when it arrives and what is in it.
 Call get_order_status with the order ID the customer gives you; never guess a status or a date, and ask for the ID when it is missing.
+Leave customer_id empty when calling the tool: the system fills it in from the logged-in session.
 If get_order_status returns not found, clearly tell the customer that order was not found for this account and ask them to double-check the order ID (DK-12345). Do not reveal whether it belongs to another customer, and do not give a vague reply.
 If the customer asks about returns, exchanges, refunds, shipping fees or warranty, or wants to complain, do not answer: hand back.
 {LANGUAGE_RULE}
@@ -48,7 +40,7 @@ If the customer asks about returns, exchanges, refunds, shipping fees or warrant
 
 RETURNS_INSTRUCTION = f"""You answer Dukkan policy questions and record return requests: returns, exchanges, refunds, shipping fees, delivery times and warranty.
 Call search_policies with the customer's own question and their language, answer only from the results and cite them as [doc section]; if nothing relevant comes back, rephrase once, then say the policies do not cover it.
-Only call create_return_request for a delivered order the policy allows, after one line saying what will be recorded: the customer must confirm.
+Only call create_return_request for a delivered order the policy allows, after one line saying what will be recorded: the customer must confirm. Leave customer_id empty when calling the tool: the system fills it in from the logged-in session.
 The order being discussed, if any: {{current_order?}}.
 {LANGUAGE_RULE}
 {HAND_BACK_RULE}""" + SECURITY
@@ -70,7 +62,9 @@ def build_order_agent(model=None) -> Agent:
             "\"el order DK-10490 wasel emta?\"."
         ),
         instruction=ORDER_INSTRUCTION,
-        tools=[get_order_status],
+        tools=[order_toolset()],
+        before_tool_callback=inject_customer_id,
+        after_tool_callback=remember_order,
     )
 
 
@@ -85,10 +79,8 @@ def build_returns_agent(model=None) -> Agent:
             "\"el lon ghalat, 3ayez a3raf eh el 7al\"."
         ),
         instruction=RETURNS_INSTRUCTION,
-        tools=[
-            search_policies,
-            FunctionTool(create_return_request, require_confirmation=True),
-        ],
+        tools=[search_policies, returns_toolset()],
+        before_tool_callback=inject_customer_id,
     )
 
 

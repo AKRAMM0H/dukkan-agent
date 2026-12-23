@@ -15,14 +15,14 @@ In SDK v2 the server class is MCPServer (it was FastMCP in v1); the
 from __future__ import annotations
 
 import argparse
-import uuid  # noqa: F401
-from datetime import datetime, timezone  # noqa: F401
+import uuid
+from datetime import datetime, timezone
 
 from mcp.server import MCPServer
 
-from dukkan import config  # noqa: F401
-from dukkan.db import POLICY_TOPICS, normalise_order_id  # noqa: F401
-from mcp_server.db import read_orders, write_requests  # noqa: F401
+from dukkan import config
+from dukkan.db import POLICY_TOPICS, normalise_order_id
+from mcp_server.db import read_orders, write_requests
 
 mcp = MCPServer(
     name="dukkan-orders",
@@ -47,15 +47,28 @@ def get_order_status(order_id: str, customer_id: str) -> dict:
     Returns status, dates, items and total in EGP, or {"error": ...} if the order
     doesn't exist or isn't this customer's.
     """
-    # TODO (Lab 3b, step 1):
-    # 1. oid = normalise_order_id(order_id)
-    # 2. with read_orders() as con: select the order (same columns as dukkan/db.py find_order,
-    #    plus customer_id and delivery_note) and its items
-    # 3. if it doesn't exist OR row["customer_id"] != customer_id: return _not_found(oid)
-    #    (the same answer for both, so the server never confirms someone else's order exists)
-    # 4. return the order without customer_id; put a delivery note under
-    #    "customer_note": {"untrusted_text": ..., "warning": UNTRUSTED_NOTE_WARNING}
-    raise NotImplementedError("Lab 3b step 1")
+    oid = normalise_order_id(order_id)
+    with read_orders() as con:
+        row = con.execute(
+            "SELECT order_id, customer_id, status, placed_date, expected_delivery, last_update, total_egp, city, "
+            "delivery_note FROM orders WHERE order_id = ?",
+            (oid,),
+        ).fetchone()
+        if row is None or row["customer_id"] != customer_id:
+            return _not_found(oid)
+        items = con.execute(
+            "SELECT p.name, oi.quantity FROM order_items oi JOIN products p ON p.product_id = oi.product_id "
+            "WHERE oi.order_id = ?",
+            (oid,),
+        ).fetchall()
+
+    order = dict(row)
+    order["items"] = [f"{r['name']} x{r['quantity']}" for r in items]
+    order.pop("customer_id", None)
+    note = order.pop("delivery_note", None)
+    if note:
+        order["customer_note"] = {"untrusted_text": note, "warning": UNTRUSTED_NOTE_WARNING}
+    return order
 
 
 @mcp.tool()
@@ -66,17 +79,48 @@ def create_return_request(order_id: str, customer_id: str, reason: str) -> dict:
     customer_id is filled in by the agent from session state. reason: one sentence in English.
     Returns the request ID and status, or {"error": ...}.
     """
-    # TODO (Lab 3b, step 2):
-    # 1. check the order exists and belongs to customer_id (read_orders()), else _not_found(oid)
-    # 2. only delivered orders; a reason is required (errors as data)
-    # 3. insert into return_requests with write_requests(): request_id "RR-" + 8 hex chars,
-    #    status "pending_approval", created_at in UTC ISO format
-    # 4. return {"request_id", "order_id", "status", "created_at"}
-    raise NotImplementedError("Lab 3b step 2")
+    oid = normalise_order_id(order_id)
+    reason = (reason or "").strip()
+    if not reason:
+        return {"error": "reason is required"}
+
+    with read_orders() as con:
+        row = con.execute(
+            "SELECT order_id, customer_id, status FROM orders WHERE order_id = ?",
+            (oid,),
+        ).fetchone()
+    if row is None or row["customer_id"] != customer_id:
+        return _not_found(oid)
+    if row["status"] != "delivered":
+        return {"error": f"order {oid} is {row['status']}; only delivered orders can be returned"}
+
+    request = {
+        "request_id": "RR-" + uuid.uuid4().hex[:8].upper(),
+        "order_id": oid,
+        "status": "pending_approval",
+        "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
+    with write_requests() as con:
+        con.execute(
+            "INSERT INTO return_requests (request_id, order_id, customer_id, reason, status, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (request["request_id"], oid, customer_id, reason, request["status"], request["created_at"]),
+        )
+        con.commit()
+    return request
 
 
-# Stretch task: expose the policy files as MCP resources, e.g. policy://returns/en,
-# with @mcp.resource("policy://{topic}/{language}", ...).
+@mcp.resource("policy://{topic}/{language}", mime_type="text/markdown")
+def policy_resource(topic: str, language: str) -> str:
+    """Read a Dukkan policy document (returns/shipping/warranty) in en or ar."""
+    t = (topic or "").strip().lower()
+    if t not in POLICY_TOPICS:
+        raise ValueError(f"unknown topic '{topic}'")
+    lang = "ar" if (language or "").lower().startswith("ar") else "en"
+    path = config.POLICY_DIR / f"{t}.{lang}.md"
+    if not path.exists():
+        raise FileNotFoundError(str(path))
+    return path.read_text(encoding="utf-8")
 
 
 def main():
